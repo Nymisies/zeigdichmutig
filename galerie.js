@@ -1,25 +1,27 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
+import { loadSettings, supportPhase, formatDay } from './contest.js';
+import { KINDS, kindInfo, icon, topChips, mountSupport } from './support-ui.js';
+import { playEffect } from './effects.js';
 
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-// Abstimmung startet erst am 1. November 2026 — bis dahin ist die Galerie
-// reiner Showcase ohne Voting-Buttons.
-const VOTING_START = new Date('2026-11-01T00:00:00+01:00');
-const votingIsOpen = new Date() >= VOTING_START;
 
 const grid = document.getElementById('gallery-grid');
 const intro = document.getElementById('gallery-intro');
 const emptyState = document.getElementById('empty-state');
 const spotlightSection = document.getElementById('spotlight');
+const supportStartText = document.getElementById('support-start-text');
 
-function votedKey(id) {
-  return `voted_${id}`;
+let settings = null;
+let phase = 'soon';        // 'soon' | 'open' | 'ended'  (Zuspruch-Phase)
+let totalsCtl = null;      // Gemeinschaftszähler
+
+// ---- Merken, welchen Zuspruch dieser Browser schon geschenkt hat (nur lokal, keine Personendaten) ----
+function givenKey(id) { return `zdm_support_${id}`; }
+function getGiven(id) {
+  try { return localStorage.getItem(givenKey(id)); } catch { return null; }
 }
-function hasVoted(id) {
-  try { return localStorage.getItem(votedKey(id)) === '1'; } catch { return false; }
-}
-function markVoted(id) {
-  try { localStorage.setItem(votedKey(id), '1'); } catch { /* ignore */ }
+function markGiven(id, kind) {
+  try { localStorage.setItem(givenKey(id), kind); } catch { /* ignorieren */ }
 }
 
 function escapeHtml(str) {
@@ -28,32 +30,77 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
-// Baut den Inhalt (Innen-HTML) eines Stimm-Bereichs und verdrahtet ihn.
-// Wiederverwendet in Grid-Karten und im Spotlight.
-function renderVoteControl(container, entry) {
-  if (votingIsOpen) {
-    const voted = hasVoted(entry.id);
-    container.innerHTML = voted
-      ? `<span class="vote-done">Danke fürs Abstimmen! ♥</span>`
-      : `<button type="button" class="vote-btn">Für diese Geschichte abstimmen</button>`;
-    if (!voted) {
-      container.querySelector('.vote-btn').addEventListener('click', async (e) => {
-        const btn = e.target;
-        btn.disabled = true;
-        const { error } = await supabase.rpc('cast_vote', { p_id: entry.id });
-        if (error) {
-          console.error(error);
-          btn.disabled = false;
-          btn.textContent = 'Fehler – nochmal versuchen';
-          return;
-        }
-        markVoted(entry.id);
-        container.innerHTML = `<span class="vote-done">Danke fürs Abstimmen! ♥</span>`;
-      });
-    }
-  } else {
-    container.innerHTML = `<span class="vote-soon">Abstimmung startet am 1. November</span>`;
+// Alle Stellen auf der Seite, die den Zuspruch-Bereich eines Beitrags zeigen
+// (Grid-Karte und Spotlight können denselben Beitrag zeigen).
+const controls = new Map(); // entry.id -> Map<container-Element, entry>
+
+function register(container, entry) {
+  if (!controls.has(entry.id)) controls.set(entry.id, new Map());
+  controls.get(entry.id).set(container, entry); // gleicher Container überschreibt sich selbst
+}
+
+function renderSupportControl(container, entry) {
+  register(container, entry);
+
+  if (phase === 'soon') {
+    container.innerHTML = `<span class="support-soon">Zuspruch schenken kannst du ab dem ${settings ? formatDay(settings.supportStart).replace(/ \d{4}$/, '') : '1. November'}.</span>`;
+    return;
   }
+  if (phase === 'ended') {
+    container.innerHTML = '';
+    return;
+  }
+
+  const given = getGiven(entry.id);
+  if (given && kindInfo(given)) {
+    container.innerHTML = `<p class="support-done">${icon(given, 20)}<span>Danke! Dein Zuspruch kommt bei ${escapeHtml(entry.child_name)} an.</span></p>`;
+    return;
+  }
+
+  container.innerHTML = `
+    <p class="support-prompt">Schenk ${escapeHtml(entry.child_name)} Zuspruch – such dir eins aus:</p>
+    <div class="support-buttons">
+      ${KINDS.map((k) => `
+        <button type="button" class="support-btn support-btn-${k.kind}" data-kind="${k.kind}" title="${k.meaning}">
+          <span class="support-btn-icon">${icon(k.kind, 26)}</span>
+          <span class="support-btn-label">${k.label}</span>
+          <span class="support-btn-meaning">${k.meaning}</span>
+        </button>`).join('')}
+    </div>
+    <p class="support-error hidden" role="alert"></p>`;
+
+  container.querySelectorAll('.support-btn').forEach((btn) => {
+    btn.addEventListener('click', () => giveSupport(entry, btn.dataset.kind, container));
+  });
+}
+
+async function giveSupport(entry, kind, container) {
+  const buttons = container.querySelectorAll('.support-btn');
+  const errorEl = container.querySelector('.support-error');
+  buttons.forEach((b) => { b.disabled = true; });
+  errorEl.classList.add('hidden');
+
+  const { error } = await supabase.rpc('give_support', { p_id: entry.id, p_kind: kind });
+  if (error) {
+    console.error(error);
+    buttons.forEach((b) => { b.disabled = false; });
+    errorEl.textContent = 'Das hat leider nicht geklappt. Bitte versuch es gleich noch einmal.';
+    errorEl.classList.remove('hidden');
+    return;
+  }
+
+  markGiven(entry.id, kind);
+  playEffect(kind);
+  if (totalsCtl) totalsCtl.bump(kind);
+  // Alle Anzeigen dieses Beitrags (Karte + Spotlight) auf "Danke" umstellen
+  // (auf einer Kopie iterieren, weil renderSupportControl sich neu registriert)
+  [...(controls.get(entry.id) || new Map())].forEach(([c, e]) => {
+    if (c.isConnected) renderSupportControl(c, e);
+  });
+}
+
+function nameLine(entry) {
+  return `<p class="gallery-name">${escapeHtml(entry.child_name)}, ${entry.child_age} Jahre${phase === 'soon' ? '' : ` ${topChips(entry.top_reactions)}`}</p>`;
 }
 
 function renderCard(entry) {
@@ -66,10 +113,10 @@ function renderCard(entry) {
   card.innerHTML = `
     <img src="${escapeHtml(entry.image_path)}" alt="${escapeHtml(entry.child_name)}" class="gallery-photo" loading="lazy">
     <div class="gallery-body">
-      <p class="gallery-name">${escapeHtml(entry.child_name)}, ${entry.child_age} Jahre</p>
+      ${nameLine(entry)}
       <p class="gallery-story">${escapeHtml(storyShort)}</p>
       ${needsToggle ? `<button type="button" class="gallery-more">weiterlesen</button><p class="gallery-story gallery-story-full hidden">${escapeHtml(entry.story)}</p>` : ''}
-      <div class="gallery-vote"></div>
+      <div class="gallery-support"></div>
     </div>
   `;
 
@@ -84,7 +131,7 @@ function renderCard(entry) {
     });
   }
 
-  renderVoteControl(card.querySelector('.gallery-vote'), entry);
+  renderSupportControl(card.querySelector('.gallery-support'), entry);
   return card;
 }
 
@@ -117,9 +164,9 @@ function setupSpotlight(entries) {
           <img src="${escapeHtml(entry.image_path)}" alt="${escapeHtml(entry.child_name)}" class="spot-photo">
         </div>
         <div class="spot-text">
-          <p class="gallery-name">${escapeHtml(entry.child_name)}, ${entry.child_age} Jahre</p>
+          ${nameLine(entry)}
           <div class="spot-story">${escapeHtml(entry.story)}</div>
-          <div class="gallery-vote spot-vote"></div>
+          <div class="gallery-support spot-support"></div>
         </div>
       </div>
 
@@ -128,7 +175,7 @@ function setupSpotlight(entries) {
       </button>` : ''}
     `;
 
-    renderVoteControl(wrap.querySelector('.spot-vote'), entry);
+    renderSupportControl(wrap.querySelector('.spot-support'), entry);
 
     if (!single) {
       wrap.querySelector('.spot-peek-left').addEventListener('click', () => go(-1));
@@ -147,7 +194,10 @@ function setupSpotlight(entries) {
 
     // Ziehen/Wischen (Maus + Touch über Pointer Events)
     let startX = null;
-    wrap.addEventListener('pointerdown', (e) => { startX = e.clientX; });
+    wrap.addEventListener('pointerdown', (e) => {
+      // Klicks auf Zuspruch-Buttons sind kein Wischen
+      startX = e.target.closest('.support-btn') ? null : e.clientX;
+    });
     wrap.addEventListener('pointerup', (e) => {
       if (startX === null) return;
       const delta = e.clientX - startX;
@@ -162,7 +212,18 @@ function setupSpotlight(entries) {
 }
 
 async function loadGallery() {
-  const { data, error } = await supabase
+  settings = await loadSettings();
+  phase = supportPhase(settings);
+  if (supportStartText) {
+    supportStartText.textContent = formatDay(settings.supportStart);
+  }
+  totalsCtl = mountSupport({
+    phase,
+    barEl: document.getElementById('support-bar'),
+    galleryLink: false
+  });
+
+  const { data: all, error } = await supabase
     .from('public_submissions')
     .select('*')
     .order('created_at', { ascending: false });
@@ -174,7 +235,10 @@ async function loadGallery() {
     return;
   }
 
-  if (!data || data.length === 0) {
+  // Nur der aktuelle Jahrgang (ältere Runden bleiben gespeichert, erscheinen hier aber nicht mehr).
+  const data = (all || []).filter((e) => e.edition == null || e.edition === settings.edition);
+
+  if (data.length === 0) {
     intro.classList.add('hidden');
     spotlightSection.classList.add('hidden');
     emptyState.classList.remove('hidden');
@@ -186,11 +250,20 @@ async function loadGallery() {
   // Zufällige Reihenfolge fürs Grid, damit keine Geschichte durch ihre Position bevorzugt wird.
   const shuffled = [...data].sort(() => Math.random() - 0.5);
 
-  intro.textContent = votingIsOpen
-    ? `${data.length} Geschichten sind dabei – stimm für deine Favoritin oder deinen Favoriten ab!`
-    : `${data.length} Kinder haben schon mitgemacht. Die Abstimmung startet am 1. November.`;
+  if (phase === 'soon') {
+    intro.textContent = `${data.length} Kinder haben schon mitgemacht. Ab dem ${formatDay(settings.supportStart)} kannst du ihnen Zuspruch schenken.`;
+  } else if (phase === 'open') {
+    intro.textContent = `${data.length} mutige Geschichten sind dabei. Schenk den Kindern Zuspruch – ein Herz, einen Funken oder einen Stern.`;
+  } else {
+    intro.textContent = `${data.length} mutige Geschichten waren dabei. Danke an alle, die Zuspruch geschenkt haben!`;
+  }
 
-  shuffled.forEach(entry => grid.appendChild(renderCard(entry)));
+  shuffled.forEach((entry) => grid.appendChild(renderCard(entry)));
 }
+
+// Symbole in der Erklärung ("So funktioniert Zuspruch") einsetzen
+document.querySelectorAll('.support-legend-icon').forEach((el) => {
+  el.innerHTML = icon(el.dataset.kind, 26);
+});
 
 loadGallery();

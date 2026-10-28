@@ -1,5 +1,6 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { compressImage } from './image-utils.js';
+import { loadSettings, submissionsPhase, lastSubmissionDay } from './contest.js';
 
 const MAX_RAW_PHOTO_BYTES = 25 * 1024 * 1024; // Sanity-Limit fürs Original vor der Komprimierung
 const ARCHIVE_WAIT_MS = 30000; // so lange wartet das Formular maximal auf den Original-Upload
@@ -99,6 +100,21 @@ function getSupabase() {
   }
   return supabase;
 }
+
+// Nach dem Einsendeschluss (Termin steht in der Datenbank, Tabelle contest_settings)
+// wird das Formular durch einen freundlichen Hinweis ersetzt.
+let formClosed = false;
+loadSettings().then((s) => {
+  if (submissionsPhase(s) !== 'closed') return;
+  formClosed = true;
+  const section = document.getElementById('form-section');
+  if (!section) return;
+  section.innerHTML = `
+    <h2>Die Einsendephase ist vorbei</h2>
+    <p>Einsendeschluss war der ${lastSubmissionDay(s)}. Vielen Dank an alle, die mitgemacht haben!</p>
+    <p>Schau dir die mutigen Geschichten in der Galerie an und schenk den Kindern Zuspruch.</p>
+    <a href="galerie.html" class="freebie-btn" style="display:inline-block;">Zur Galerie</a>`;
+});
 
 // Altersauswahl 5-16 befüllen
 const ageSelect = document.getElementById('child_age');
@@ -202,6 +218,10 @@ form.addEventListener('submit', async (e) => {
   }
   if (file.size > MAX_RAW_PHOTO_BYTES) {
     setStatus('Das Foto ist zu groß (max. 25 MB).', 'error');
+    return;
+  }
+  if (formClosed) {
+    setStatus('Der Einsendeschluss ist leider vorbei.', 'error');
     return;
   }
 

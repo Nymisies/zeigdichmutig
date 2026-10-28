@@ -113,6 +113,7 @@ function render() {
         </div>
         <div class="meta">${new Date(row.created_at).toLocaleString('de-DE')} · ${escapeHtml(row.parent_email)}</div>
         <div class="story">${escapeHtml(row.story)}</div>
+        ${row.status === 'approved' ? `<div class="meta">Zuspruch (nur für dich sichtbar): Herz ${row.hearts || 0} · Funke ${row.sparks || 0} · Stern ${row.stars || 0}</div>` : ''}
         <div class="admin-actions">
           <button class="btn-approve" data-action="approved">Freigeben</button>
           <button class="btn-pending" data-action="pending">Zurück auf offen</button>

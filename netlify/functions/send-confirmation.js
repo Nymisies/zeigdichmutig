@@ -1,5 +1,5 @@
 // Verschickt nach JEDER Einreichung eine Bestätigungsmail an die Eltern —
-// mit Hinweis auf die Abstimmung ab 1. November (Teilen-Aufruf) und, falls
+// mit Hinweis auf den Zuspruch ab 1. November (Teilen-Aufruf) und, falls
 // gewünscht, dem Link zum kostenlosen Kurs "Kleine Helden". Läuft im
 // Hintergrund; ein Fehlschlag hier hat keinen Einfluss auf die eigentliche
 // Einreichung (die steht schon vorher sicher in der Datenbank).
@@ -45,9 +45,9 @@ exports.handler = async (event) => {
     ? `<p>Als Dankeschön für deine Teilnahme hier dein kostenloser Kurs <strong>"Kleine Helden"</strong>:<br><a href="${FREEBIE_URL}">${FREEBIE_URL}</a></p>`
     : '';
 
-  const text = `Hallo,\n\nvielen Dank, dass ${name} bei "Zeig dich Mutig" mitmacht! Deine Geschichte ist bei uns angekommen.\n\nWie geht's weiter?\n- Einsendeschluss: 31. Oktober 2026\n- Ab dem 1. November kann hier jeder abstimmen: ${SITE_URL}\n- Teile den Link gerne mit Familie und Freunden, damit möglichst viele für ${name} abstimmen!\n- Die 40 Geschichten mit den meisten Stimmen kommen ins Buch "Zeig dich Mutig" (Dezember 2026), die 3 Kinder mit den meisten Stimmen bekommen ein Exemplar geschenkt.\n${freebieTextBlock}\nWir freuen uns auf dich im November!\nDein Team von Stark in Action`;
+  const text = `Hallo,\n\nvielen Dank, dass ${name} bei "Zeig dich Mutig" mitmacht! Deine Geschichte ist bei uns angekommen.\n\nWie geht's weiter?\n- Einsendeschluss: 31. Oktober 2026\n- Ab dem 1. November kann jeder auf der Seite den Beiträgen Zuspruch schenken – ein Herz (Ich bin stolz auf dich), einen Funken (Das war mutig) oder einen Stern (Du machst mir Mut): ${SITE_URL}\n- Es gibt keine Punkte, keine Rangliste und keine Gewinner nach Stimmen. Jeder Beitrag zeigt nur das Symbol, das ihm am häufigsten geschenkt wurde.\n- Die Geschichten erscheinen im Buch "Zeig dich Mutig" (Dezember 2026), und unter allen Einsendungen werden 3 Exemplare verlost.\n- Teile den Link gerne mit Familie und Freunden, damit ${name} und alle anderen Kinder viel Zuspruch bekommen!\n${freebieTextBlock}\nWir freuen uns auf dich im November!\nDein Team von Stark in Action`;
 
-  const html = `<p>Hallo,</p><p>vielen Dank, dass ${name} bei <strong>"Zeig dich Mutig"</strong> mitmacht! Deine Geschichte ist bei uns angekommen.</p><p><strong>Wie geht's weiter?</strong></p><ul><li>Einsendeschluss: 31. Oktober 2026</li><li>Ab dem 1. November kann hier jeder abstimmen: <a href="${SITE_URL}">${SITE_URL}</a></li><li>Teile den Link gerne mit Familie und Freunden, damit möglichst viele für ${name} abstimmen!</li><li>Die 40 Geschichten mit den meisten Stimmen kommen ins Buch "Zeig dich Mutig" (Dezember 2026), die 3 Kinder mit den meisten Stimmen bekommen ein Exemplar geschenkt.</li></ul>${freebieHtmlBlock}<p>Wir freuen uns auf dich im November!<br>Dein Team von Stark in Action</p>`;
+  const html = `<p>Hallo,</p><p>vielen Dank, dass ${name} bei <strong>"Zeig dich Mutig"</strong> mitmacht! Deine Geschichte ist bei uns angekommen.</p><p><strong>Wie geht's weiter?</strong></p><ul><li>Einsendeschluss: 31. Oktober 2026</li><li>Ab dem 1. November kann jeder auf der Seite den Beiträgen Zuspruch schenken – ein Herz (Ich bin stolz auf dich), einen Funken (Das war mutig) oder einen Stern (Du machst mir Mut): <a href="${SITE_URL}">${SITE_URL}</a></li><li>Es gibt keine Punkte, keine Rangliste und keine Gewinner nach Stimmen. Jeder Beitrag zeigt nur das Symbol, das ihm am häufigsten geschenkt wurde.</li><li>Die Geschichten erscheinen im Buch "Zeig dich Mutig" (Dezember 2026), und unter allen Einsendungen werden 3 Exemplare verlost.</li><li>Teile den Link gerne mit Familie und Freunden, damit ${name} und alle anderen Kinder viel Zuspruch bekommen!</li></ul>${freebieHtmlBlock}<p>Wir freuen uns auf dich im November!<br>Dein Team von Stark in Action</p>`;
 
   try {
     const emailRes = await fetch('https://api.resend.com/emails', {
@@ -69,4 +69,3 @@ exports.handler = async (event) => {
     return { statusCode: 200, body: 'error logged' };
   }
 };
-

@@ -280,22 +280,121 @@ ol li { margin-bottom: 8px; }
   background: none; border: none; color: var(--navy); font-weight: 600;
   font-size: 13px; padding: 0; cursor: pointer; text-align: left; margin-bottom: 8px;
 }
-.gallery-vote { margin-top: auto; padding-top: 8px; }
-.vote-btn {
-  width: 100%;
-  background: var(--olive);
-  color: #fff;
-  border: none;
-  border-radius: 12px;
-  padding: 10px;
-  font-weight: 700;
-  font-size: 14px;
-  cursor: pointer;
+/* ZUSPRUCH (Herz / Funke / Stern) */
+:root {
+  --herz: #e0457b;
+  --funke: #e08400;
+  --stern: #6f4cc9;
 }
-.vote-btn:hover { background: var(--olive-dark); }
-.vote-btn:disabled { background: var(--muted); cursor: not-allowed; }
-.vote-done { color: var(--olive-dark); font-weight: 600; font-size: 14px; }
-.vote-soon { color: var(--muted); font-size: 13px; font-style: italic; }
+.support-herz, .support-svg-herz { color: var(--herz); }
+.support-svg-funke { color: var(--funke); }
+.support-svg-stern { color: var(--stern); }
+
+.gallery-support { margin-top: auto; padding-top: 10px; }
+.support-prompt { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.support-buttons { display: flex; gap: 8px; }
+.support-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: #fff;
+  border: 1.5px solid var(--card-border);
+  border-radius: 14px;
+  padding: 10px 4px 9px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ink);
+  transition: transform 0.12s, border-color 0.12s, background 0.12s;
+}
+.support-btn:hover { transform: translateY(-2px); }
+.support-btn:active { transform: scale(0.97); }
+.support-btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
+.support-btn-herz:hover  { border-color: var(--herz);  background: #fff3f7; }
+.support-btn-funke:hover { border-color: var(--funke); background: #fff8ec; }
+.support-btn-stern:hover { border-color: var(--stern); background: #f6f2ff; }
+.support-btn .support-svg { display: block; }
+.support-btn-label { font-weight: 700; font-size: 14px; }
+.support-btn-meaning { font-size: 11px; line-height: 1.25; color: var(--muted); text-align: center; }
+.support-done { display: flex; align-items: center; gap: 8px; color: var(--olive-dark); font-weight: 600; font-size: 14px; }
+.support-soon { color: var(--muted); font-size: 13px; font-style: italic; }
+.support-error { color: #a11; font-size: 13px; margin-top: 6px; }
+
+/* Symbol(e), die dem Beitrag am häufigsten geschenkt wurden (ohne Zahlen) */
+.top-reactions { display: inline-flex; gap: 6px; margin-left: 8px; vertical-align: middle; flex-wrap: wrap; }
+.top-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; font-weight: 700;
+  padding: 2px 9px 2px 6px; border-radius: 999px; background: #f4f2ee;
+}
+.top-chip-herz  { color: var(--herz);  background: #fff0f5; }
+.top-chip-funke { color: var(--funke); background: #fff5e3; }
+.top-chip-stern { color: var(--stern); background: #f2edff; }
+
+/* Erklärung "So funktioniert Zuspruch" */
+.support-legend { list-style: none; margin: 14px 0; display: grid; gap: 10px; }
+.support-legend li { display: flex; align-items: center; gap: 12px; font-size: 15px; }
+.support-legend-icon {
+  flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center; background: #fff;
+  border: 1.5px solid var(--card-border);
+}
+.support-rule { margin-top: 6px; color: var(--navy); }
+
+/* Gemeinschaftszähler: Banner (Startseite) */
+.support-banner {
+  max-width: 1140px; margin: 22px auto 6px; padding: 22px 20px 20px; text-align: center;
+  background: linear-gradient(135deg, var(--navy), #1b7fd0);
+  color: #fff; border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.support-banner-title { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.3px; font-size: clamp(22px, 5vw, 32px); line-height: 1.15; margin-bottom: 16px; }
+.support-banner-parts { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 26px; }
+.support-part { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; text-align: left; }
+.support-part-icon {
+  width: 46px; height: 46px; border-radius: 50%; background: #fff; flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.support-part-text strong { font-size: 20px; }
+.support-banner-note { margin-top: 14px; font-size: 14px; opacity: 0.95; }
+.support-link { color: #fff; font-weight: 700; }
+
+/* kleine Zahl "poppt", wenn gerade Zuspruch geschenkt wurde */
+.pop { display: inline-block; animation: pop 0.5s ease; }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+
+/* Gemeinschaftszähler: schmale Leiste am unteren Bildschirmrand */
+.support-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 18px;
+  padding: 9px 14px; font-size: 14px;
+  background: var(--navy); color: #fff; box-shadow: 0 -3px 14px rgba(20, 23, 26, 0.18);
+}
+.support-bar-parts { display: inline-flex; gap: 14px; }
+.support-bar-part { display: inline-flex; align-items: center; gap: 5px; background: #fff; border-radius: 999px; padding: 2px 10px 2px 7px; }
+.support-bar-part strong { color: var(--ink); }
+.support-bar-link { color: #fff; font-weight: 700; }
+body:has(.support-bar:not(.hidden)) { padding-bottom: 64px; }
+
+/* Regenbogen-Effekt beim Schenken eines Sterns */
+.rainbow-fx {
+  position: fixed; left: 50%; bottom: -34vmin; width: 150vmin; height: 150vmin; margin-left: -75vmin;
+  border-radius: 50%; pointer-events: none; z-index: 9999;
+  background: radial-gradient(circle at 50% 50%,
+    transparent 0 58%,
+    #ff595e 58% 62%, #ff924c 62% 66%, #ffca3a 66% 70%, #8ac926 70% 74%, #1982c4 74% 78%, #6a4c93 78% 82%,
+    transparent 82%);
+  opacity: 0; transform: scale(0.6);
+  animation: rainbow-in 2.4s ease-out forwards;
+}
+@keyframes rainbow-in {
+  0%   { opacity: 0; transform: scale(0.6); }
+  25%  { opacity: 0.95; transform: scale(1); }
+  75%  { opacity: 0.95; transform: scale(1.02); }
+  100% { opacity: 0; transform: scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rainbow-fx { display: none; }
+  .pop { animation: none; }
+}
 
 @media (min-width: 640px) {
   .gallery-grid { grid-template-columns: 1fr 1fr; }

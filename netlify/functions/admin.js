@@ -39,7 +39,7 @@ exports.handler = async (event) => {
   try {
     if (action === 'list') {
       const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/submissions?select=id,child_name,child_age,story,image_path,parent_email,status,votes,wants_freebie,created_at&order=created_at.desc`,
+        `${SUPABASE_URL}/rest/v1/submissions?select=id,child_name,child_age,story,image_path,parent_email,status,hearts,sparks,stars,edition,wants_freebie,created_at&order=created_at.desc`,
         { headers }
       );
       const data = await res.json();

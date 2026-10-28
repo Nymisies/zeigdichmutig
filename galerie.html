@@ -26,6 +26,17 @@
     <p id="gallery-intro" class="muted">Lädt …</p>
   </section>
 
+  <section class="card support-explainer">
+    <h2>So funktioniert Zuspruch</h2>
+    <p>Hier gibt es keine Punkte, keine Rangliste und keine Gewinner nach Stimmen. Du kannst jedem Beitrag Zuspruch schenken – ab dem <span id="support-start-text">1. November 2026</span>, einmal pro Beitrag. Such dir aus, was am besten passt:</p>
+    <ul class="support-legend">
+      <li class="support-legend-herz"><span class="support-legend-icon" data-kind="herz"></span><span><strong>Herz</strong> – Ich bin stolz auf dich</span></li>
+      <li class="support-legend-funke"><span class="support-legend-icon" data-kind="funke"></span><span><strong>Funke</strong> – Das war mutig</span></li>
+      <li class="support-legend-stern"><span class="support-legend-icon" data-kind="stern"></span><span><strong>Stern</strong> – Du machst mir Mut</span></li>
+    </ul>
+    <p class="support-rule"><strong>Jeder Beitrag zeigt das Symbol, das ihm am häufigsten geschenkt wurde – ohne Zahlen.</strong> So wird niemand verglichen, und trotzdem kann dein Zuspruch etwas bewirken.</p>
+  </section>
+
   <section id="gallery-grid" class="gallery-grid"></section>
 
   <section class="card hidden" id="empty-state">
@@ -45,7 +56,10 @@
   <p><a href="index.html">Zur Startseite</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutzerklärung</a></p>
 </footer>
 
+<div id="support-bar" class="support-bar hidden" role="status" aria-live="polite"></div>
+
 <script src="vendor/supabase-js-2.45.4.js"></script>
+<script src="vendor/canvas-confetti-1.9.3.min.js"></script>
 <script type="module" src="galerie.js"></script>
 </body>
 </html>
