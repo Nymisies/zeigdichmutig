@@ -74,7 +74,7 @@ function renderBanner() {
       <div class="support-banner-parts">
         ${partHtml('herz', t.herz)}${partHtml('funke', t.funke)}${partHtml('stern', t.stern)}
       </div>
-      ${state.galleryLink ? '<p class="support-banner-note"><a href="galerie.html" class="support-link">Zur Galerie und selbst Zuspruch schenken</a></p>' : ''}`;
+      ${state.galleryLink ? '<div class="support-cta-wrap"><a href="galerie.html" class="support-cta">Zur Galerie – und selbst Zuspruch schenken</a></div>' : ''}`;
   }
   el.classList.remove('hidden');
 }
@@ -91,7 +91,7 @@ function renderBar() {
       <span class="support-bar-part support-part-funke" title="Das war mutig">${icon('funke', 18)}<strong>${t.funke}</strong></span>
       <span class="support-bar-part support-part-stern" title="Du machst mir Mut">${icon('stern', 18)}<strong>${t.stern}</strong></span>
     </span>
-    ${state.galleryLink ? '<a href="galerie.html" class="support-bar-link">Zur Galerie</a>' : ''}`;
+    ${state.galleryLink ? '<a href="galerie.html" class="support-bar-link">Zuspruch schenken</a>' : ''}`;
   el.classList.remove('hidden');
 }
 
