@@ -223,7 +223,8 @@ async function loadGallery() {
   totalsCtl = mountSupport({
     phase,
     barEl: document.getElementById('support-bar'),
-    galleryLink: false
+    galleryLink: false,
+    soundToggle: true
   });
 
   const { data: all, error } = await supabase

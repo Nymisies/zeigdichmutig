@@ -5,6 +5,8 @@
 // Basis ist die selbst gehostete Bibliothek canvas-confetti (vendor/), es werden keine
 // Daten an Dritte übertragen. Bei "Bewegung reduzieren" im Betriebssystem passiert nichts.
 
+import { playSound } from './sounds.js';
+
 const HEART_PATH = 'M167 72c19,-38 37,-56 75,-56 42,0 76,33 76,75 0,76 -76,151 -151,227 -76,-76 -151,-151 -151,-227 0,-42 33,-75 75,-75 38,0 57,18 76,56z';
 
 function reducedMotion() {
@@ -160,6 +162,7 @@ function rainbow(confetti) {
 }
 
 export function playEffect(kind) {
+  playSound(kind); // Klang unabhängig von den Bildeffekten (auch bei "Bewegung reduzieren")
   const confetti = window.confetti;
   if (!confetti || reducedMotion()) return;
   try {

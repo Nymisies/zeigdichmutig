@@ -3,6 +3,7 @@
 // (Banner + schmale Leiste am unteren Rand).
 
 import { loadTotals } from './contest.js';
+import { isMuted, setMuted, playSound } from './sounds.js';
 
 export const KINDS = [
   { kind: 'herz',  label: 'Herz',  meaning: 'Ich bin stolz auf dich' },
@@ -43,7 +44,7 @@ export function topChips(topReactions) {
 // ---------- Gemeinschaftszähler ----------
 
 // totals bleibt null, bis die echten Summen geladen sind: so erscheint nie eine erfundene "0".
-const state = { totals: null, phase: 'soon', bannerEl: null, barEl: null, galleryLink: false };
+const state = { totals: null, phase: 'soon', bannerEl: null, barEl: null, galleryLink: false, soundToggle: false };
 
 function sum(t) { return t.herz + t.funke + t.stern; }
 
@@ -99,6 +100,16 @@ function renderBanner() {
   el.classList.remove('hidden');
 }
 
+const SPEAKER_ON = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12.5 19V5L7.6 9.5H4Z" fill="currentColor"/><path d="M15.5 8.6a4.8 4.8 0 0 1 0 6.8M18 6.2a8.2 8.2 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const SPEAKER_OFF = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12.5 19V5L7.6 9.5H4Z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+function soundToggleHtml() {
+  if (!state.soundToggle) return '';
+  const off = isMuted();
+  const label = off ? 'Ton einschalten' : 'Ton ausschalten';
+  return `<button type="button" class="sound-toggle${off ? ' is-off' : ''}" aria-label="${label}" title="${label}" aria-pressed="${off ? 'true' : 'false'}">${off ? SPEAKER_OFF : SPEAKER_ON}</button>`;
+}
+
 function renderBar() {
   const el = state.barEl;
   if (!el) return;
@@ -111,7 +122,8 @@ function renderBar() {
       <span class="support-bar-part support-part-funke" title="Das war mutig">${icon('funke', 18)}<strong>${t.funke}</strong></span>
       <span class="support-bar-part support-part-stern" title="Du machst mir Mut">${icon('stern', 18)}<strong>${t.stern}</strong></span>
     </span>
-    ${state.galleryLink ? '<a href="galerie.html" class="support-bar-link">Zuspruch schenken</a>' : ''}`;
+    ${state.galleryLink ? '<a href="galerie.html" class="support-bar-link">Zuspruch schenken</a>' : ''}
+    ${soundToggleHtml()}`;
   el.classList.remove('hidden');
 }
 
@@ -119,11 +131,21 @@ function renderAll() { renderBanner(); renderBar(); }
 
 // Hängt Banner und/oder Leiste ein, lädt die Summen und aktualisiert sie jede Minute.
 // Gibt { bump(kind) } zurück, damit die Galerie den eigenen Zuspruch sofort mitzählen kann.
-export function mountSupport({ phase, bannerEl = null, barEl = null, galleryLink = false }) {
+export function mountSupport({ phase, bannerEl = null, barEl = null, galleryLink = false, soundToggle = false }) {
   state.phase = phase;
   state.bannerEl = bannerEl;
   state.barEl = barEl;
   state.galleryLink = galleryLink;
+  state.soundToggle = soundToggle;
+
+  if (soundToggle && barEl) {
+    barEl.addEventListener('click', (e) => {
+      if (!e.target.closest('.sound-toggle')) return;
+      setMuted(!isMuted());
+      renderBar();
+      if (!isMuted()) playSound('ping');
+    });
+  }
 
   renderAll();
 
