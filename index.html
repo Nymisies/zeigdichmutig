@@ -9,20 +9,22 @@
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
 <link rel="apple-touch-icon" href="favicon-180.png">
 <link rel="stylesheet" href="style.css">
+<!-- Phasenabhängige Teile (data-phase="submit" | "support") bleiben ausgeblendet, bis index-support.js die Phase kennt; fällt das aus, gilt nach 6 s die Zuspruch-Ansicht. -->
+<script>setTimeout(function () { var d = document.documentElement; if (!d.dataset.phase) d.dataset.phase = 'support'; }, 6000);</script>
 </head>
 <body>
 
 <header class="hero">
   <img src="logo.png" alt="Stark in Action Logo" class="hero-logo">
   <h1 class="hero-title"><span class="ink">Zeig dich</span> <span class="accent">Mutig</span></h1>
-  <p class="hero-banner">Mitmach-Aktion für Kinder und Jugendliche</p>
+  <p class="hero-banner"><span data-phase="submit">Mitmach-Aktion für Kinder und Jugendliche</span><span data-phase="support">Schenk den mutigen Kindern Zuspruch</span></p>
 </header>
 
 <main>
 
   <section id="support-banner" class="support-banner hidden" aria-live="polite"></section>
 
-  <section class="feature-strip">
+  <section class="feature-strip" data-phase="submit">
     <div class="feature">
       <div class="badge badge-olive">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8a2 2 0 0 1 2-2h1.2l.9-1.5A2 2 0 0 1 9.8 3.5h4.4a2 2 0 0 1 1.7 1L16.8 6H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="3.3"/></svg>
@@ -46,7 +48,8 @@
   <section class="card why">
     <h2>Warum "Zeig dich Mutig"?</h2>
     <p class="lead">Kinder dürfen mutig sein. Sie müssen es sogar – denn nur wer sich traut, wächst daran.</p>
-    <div class="why-grid">
+    <p data-phase="support">Oft übersehen wir, wie mutig Kinder jeden Tag sind. Wenn wir hinschauen und feiern, was sie sich getraut haben, spüren sie: Mein Mut wird gesehen. Genau das tun wir mit dieser Aktion.</p>
+    <div class="why-grid" data-phase="submit">
       <div class="why-item">
         <h3>Mut macht stark</h3>
         <p>Selbstvertrauen entsteht nicht durch Zureden, sondern durch echte Erfahrungen: "Das habe ich geschafft." Jede kleine mutige Tat ist ein Baustein für ein starkes Selbstbild.</p>
@@ -62,7 +65,7 @@
     </div>
   </section>
 
-  <section class="card example featured">
+  <section class="card example featured" data-phase="submit">
     <h2>Ein Beispiel</h2>
     <p class="muted">Damit du siehst, worum es geht – die Geschichte von Feline:</p>
     <div class="example-card">
@@ -79,10 +82,11 @@
   </section>
 
   <section class="card intro">
-    <h2>Wie es funktioniert</h2>
+    <h2 data-phase="submit">Wie es funktioniert</h2>
+    <h2 data-phase="support">Wie es weitergeht</h2>
 
     <div class="icon-list">
-      <div class="icon-list-item">
+      <div class="icon-list-item" data-phase="submit">
         <div class="badge badge-blue">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5" stroke-linecap="round"/></svg>
         </div>
@@ -92,7 +96,7 @@
         </div>
       </div>
 
-      <div class="icon-list-item">
+      <div class="icon-list-item" data-phase="submit">
         <div class="badge badge-blue">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8a2 2 0 0 1 2-2h1.2l.9-1.5A2 2 0 0 1 9.8 3.5h4.4a2 2 0 0 1 1.7 1L16.8 6H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="3.3"/></svg>
         </div>
@@ -102,7 +106,7 @@
         </div>
       </div>
 
-      <div class="icon-list-item">
+      <div class="icon-list-item" data-phase="submit">
         <div class="badge badge-blue">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.4 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.4-3.6-8.5s1.2-6.2 3.6-8.5Z"/></svg>
         </div>
@@ -118,10 +122,15 @@
         </div>
         <div>
           <h3>Wichtige Termine</h3>
-          <ul class="term-list">
+          <ul class="term-list" data-phase="submit">
             <li>Start der Einsendephase: <strong>01.09.2026</strong></li>
             <li>Einsendeschluss: <strong>31.10.2026</strong></li>
             <li>Zuspruch schenken in der Galerie: <strong>ab 01.11.2026</strong></li>
+            <li>Veröffentlichung des Buches: <strong>Dezember 2026</strong></li>
+          </ul>
+          <ul class="term-list" data-phase="support">
+            <li>Einsendeschluss war der <strong>31.10.2026</strong></li>
+            <li>Zuspruch schenken in der Galerie: <strong>01.11. bis 30.11.2026</strong></li>
             <li>Veröffentlichung des Buches: <strong>Dezember 2026</strong></li>
           </ul>
         </div>
@@ -132,8 +141,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5.5c-1.6-1.1-4-1.3-6-.6v13c2-.7 4.4-.5 6 .6 1.6-1.1 4-1.3 6-.6v-13c-2-.7-4.4-.5-6 .6Z" stroke-linejoin="round"/><path d="M12 5.5v13" stroke-linecap="round"/></svg>
         </div>
         <div>
-          <h3>Was passiert mit meinem Bild?</h3>
-          <p>Ab dem 1. November kann jeder hier auf der Seite den Beiträgen <strong>Zuspruch</strong> schenken: ein Herz (Ich bin stolz auf dich), einen Funken (Das war mutig) oder einen Stern (Du machst mir Mut). Es gibt keine Punkte, keine Rangliste und keine Gewinner nach Stimmen – jeder Beitrag zeigt nur das Symbol, das ihm am häufigsten geschenkt wurde. Die Geschichten erscheinen in einem hochwertigen Bildband, und unter allen Einsendungen werden 3 Exemplare verlost. Teile den Link gerne mit Familie und Freunden! Der Rechtsweg ist ausgeschlossen.</p>
+          <h3 data-phase="submit">Was passiert mit meinem Bild?</h3>
+          <h3 data-phase="support">Was passiert mit den Geschichten?</h3>
+          <p data-phase="support">Die Geschichten erscheinen in einem hochwertigen Bildband, und unter allen Einsendungen werden 3 Exemplare verlost. Es gibt keine Punkte und keine Rangliste: Jeder Beitrag zeigt nur das Symbol, das ihm am häufigsten geschenkt wurde. Teile den Link gerne mit Familie und Freunden! Der Rechtsweg ist ausgeschlossen.</p>
+          <p data-phase="submit">Ab dem 1. November kann jeder hier auf der Seite den Beiträgen <strong>Zuspruch</strong> schenken: ein Herz (Ich bin stolz auf dich), einen Funken (Das war mutig) oder einen Stern (Du machst mir Mut). Es gibt keine Punkte, keine Rangliste und keine Gewinner nach Stimmen – jeder Beitrag zeigt nur das Symbol, das ihm am häufigsten geschenkt wurde. Die Geschichten erscheinen in einem hochwertigen Bildband, und unter allen Einsendungen werden 3 Exemplare verlost. Teile den Link gerne mit Familie und Freunden! Der Rechtsweg ist ausgeschlossen.</p>
         </div>
       </div>
     </div>
@@ -145,17 +156,21 @@
   </section>
 
   <section class="card featured" style="text-align:center;">
-    <h2>Schon eingereichte Geschichten</h2>
-    <p>Schau dir an, wer schon mitgemacht hat – und lass dich inspirieren, was für eine mutige Geschichte du einreichen könntest.</p>
-    <a href="galerie.html" class="freebie-btn" style="display:inline-block; background: var(--navy); font-size:16px; padding:14px 28px;">Zur Beispiel-Galerie</a>
+    <h2 data-phase="submit">Schon eingereichte Geschichten</h2>
+    <h2 data-phase="support">Die Geschichten der Kinder</h2>
+    <p data-phase="submit">Schau dir an, wer schon mitgemacht hat – und lass dich inspirieren, was für eine mutige Geschichte du einreichen könntest.</p>
+    <p data-phase="support">Lies sie in Ruhe – und schenk den Kindern Zuspruch.</p>
+    <a href="galerie.html" class="freebie-btn" style="display:inline-block; background: var(--navy); font-size:16px; padding:14px 28px;"><span data-phase="submit">Zur Beispiel-Galerie</span><span data-phase="support">Zur Galerie</span></a>
   </section>
 
   <section class="cta-banner">
-    <p class="cta-line"><span class="ink">Mut beginnt mit dir.</span> <span class="accent">Zeig ihn!</span></p>
-    <p class="cta-script">Wir freuen uns auf dich! ♡</p>
+    <p class="cta-line" data-phase="submit"><span class="ink">Mut beginnt mit dir.</span> <span class="accent">Zeig ihn!</span></p>
+    <p class="cta-script" data-phase="submit">Wir freuen uns auf dich! ♡</p>
+    <p class="cta-line" data-phase="support"><span class="ink">Mut sehen.</span> <span class="accent">Mut feiern!</span></p>
+    <p class="cta-script" data-phase="support">Danke fürs Mitmachen! ♡</p>
   </section>
 
-  <section class="card" id="form-section">
+  <section class="card" id="form-section" data-phase="submit">
     <h2>Jetzt mitmachen</h2>
     <form id="submission-form" novalidate>
 
@@ -236,8 +251,8 @@
   <section class="card" id="rules-section">
     <h2>Teilnahmebedingungen</h2>
     <ol>
-      <li><strong>Bild hochladen:</strong> Ein Foto, das dein Kind (5–16 Jahre) in einem mutigen Moment zeigt.</li>
-      <li><strong>Geschichte erzählen:</strong> Kurz beschreiben, was passiert ist und warum es mutig war (bis zu 1000 Zeichen).</li>
+      <li data-phase="submit"><strong>Bild hochladen:</strong> Ein Foto, das dein Kind (5–16 Jahre) in einem mutigen Moment zeigt.</li>
+      <li data-phase="submit"><strong>Geschichte erzählen:</strong> Kurz beschreiben, was passiert ist und warum es mutig war (bis zu 1000 Zeichen).</li>
       <li><strong>Einsendeschluss:</strong> 31. Oktober 2026</li>
       <li><strong>Zuspruch statt Abstimmung:</strong> Im November kann jeder den veröffentlichten Beiträgen Zuspruch schenken (Herz, Funke oder Stern – einmal pro Beitrag). Es gibt keine Punkte, keine Rangliste und keine Wertung der Beiträge. Jeder Beitrag zeigt nur das Symbol, das ihm am häufigsten geschenkt wurde, ohne Zahlen.</li>
       <li><strong>Buch:</strong> Die eingereichten Geschichten & Bilder erscheinen im Buch "Zeig dich Mutig" (Dezember 2026). Das Buch bietet Platz für bis zu 40 Beiträge; gehen mehr Einsendungen ein, entscheidet das Los – nicht der Zuspruch.</li>

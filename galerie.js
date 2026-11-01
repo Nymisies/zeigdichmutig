@@ -1,5 +1,5 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
-import { loadSettings, supportPhase, formatDay } from './contest.js';
+import { loadSettings, supportPhase, submissionsPhase, formatDay } from './contest.js';
 import { KINDS, kindInfo, icon, topChips, mountSupport } from './support-ui.js';
 import { playEffect } from './effects.js';
 
@@ -217,6 +217,9 @@ async function loadGallery() {
   if (supportStartText) {
     supportStartText.textContent = formatDay(settings.supportStart);
   }
+  // "ab dem 1. November" nur vor dem Start; "Jetzt mitmachen" nur, solange noch eingereicht werden kann
+  if (phase !== 'soon') document.getElementById('support-start-wrap')?.classList.add('hidden');
+  if (submissionsPhase(settings) !== 'closed') document.getElementById('join-card')?.classList.remove('hidden');
   totalsCtl = mountSupport({
     phase,
     barEl: document.getElementById('support-bar'),

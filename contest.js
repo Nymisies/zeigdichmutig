@@ -17,8 +17,10 @@ const DEFAULTS = {
 };
 
 async function rest(path) {
+  // Nach 4 s aufgeben, damit die Seite bei schlechter Verbindung nicht ewig auf die Phase wartet
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+    signal: AbortSignal.timeout(4000)
   });
   if (!res.ok) throw new Error(`Abfrage fehlgeschlagen: ${res.status}`);
   return res.json();

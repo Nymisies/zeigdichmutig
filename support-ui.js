@@ -42,7 +42,8 @@ export function topChips(topReactions) {
 
 // ---------- Gemeinschaftszähler ----------
 
-const state = { totals: { herz: 0, funke: 0, stern: 0 }, phase: 'soon', bannerEl: null, barEl: null, galleryLink: false };
+// totals bleibt null, bis die echten Summen geladen sind: so erscheint nie eine erfundene "0".
+const state = { totals: null, phase: 'soon', bannerEl: null, barEl: null, galleryLink: false };
 
 function sum(t) { return t.herz + t.funke + t.stern; }
 
@@ -66,15 +67,34 @@ function renderBanner() {
       </div>
       <p class="support-banner-note">Keine Punkte, keine Rangliste – jeder Beitrag zeigt nur das Symbol, das ihm am häufigsten geschenkt wurde.</p>`;
   } else {
-    const total = sum(t);
+    const ended = state.phase === 'ended';
+    const cta = state.galleryLink
+      ? `<div class="support-cta-wrap"><a href="galerie.html" class="support-cta">${ended ? 'Zur Galerie' : 'Zur Galerie – und Zuspruch schenken'}</a></div>`
+      : '';
+    // Echte Zahlen, nur insgesamt. Noch nichts geschenkt -> Bedeutung der Symbole statt Nullen.
+    let stats = '';
+    if (t) {
+      const total = sum(t);
+      const parts = total > 0
+        ? `${partHtml('herz', t.herz)}${partHtml('funke', t.funke)}${partHtml('stern', t.stern)}`
+        : KINDS.map((k) => `<div class="support-part support-part-${k.kind}"><span class="support-part-icon">${icon(k.kind, 30)}</span><span class="support-part-text"><strong>${k.label}</strong> <span>${k.meaning}</span></span></div>`).join('');
+      const totalLine = total > 0
+        ? (ended
+          ? `Insgesamt wurde <span class="support-total">${total}</span> Mal Zuspruch geschenkt`
+          : `Schon <span class="support-total">${total}</span> Mal wurde Zuspruch geschenkt`)
+        : 'Mach den Anfang: Das erste Symbol gehört dir.';
+      stats = `<div class="support-banner-stats">
+        <p class="support-banner-total">${totalLine}</p>
+        <div class="support-banner-parts">${parts}</div>
+      </div>`;
+    }
     el.innerHTML = `
-      <p class="support-banner-title">${total > 0
-        ? `Schon <span class="support-total">${total}</span> Mal wurde Zuspruch geschenkt`
-        : 'Mach den Anfang: Schenk den Kindern Zuspruch!'}</p>
-      <div class="support-banner-parts">
-        ${partHtml('herz', t.herz)}${partHtml('funke', t.funke)}${partHtml('stern', t.stern)}
-      </div>
-      ${state.galleryLink ? '<div class="support-cta-wrap"><a href="galerie.html" class="support-cta">Zur Galerie – und selbst Zuspruch schenken</a></div>' : ''}`;
+      <h2 class="support-banner-title">${ended ? 'Danke für allen Zuspruch' : 'Schenk den Kindern Zuspruch'}</h2>
+      <p class="support-banner-lead">${ended
+        ? 'Der Zeitraum für Zuspruch ist vorbei. Die Geschichten der Kinder findest du weiter in der Galerie.'
+        : 'Jede Geschichte in der Galerie zeigt einen Moment, in dem ein Kind mutig war. Zeig ihm: Ich sehe deinen Mut.'}</p>
+      ${cta}
+      ${stats}`;
   }
   el.classList.remove('hidden');
 }
@@ -82,8 +102,8 @@ function renderBanner() {
 function renderBar() {
   const el = state.barEl;
   if (!el) return;
-  if (state.phase !== 'open') { el.classList.add('hidden'); return; }
   const t = state.totals;
+  if (state.phase !== 'open' || !t) { el.classList.add('hidden'); return; }
   el.innerHTML = `
     <span class="support-bar-title">Schon <strong>${sum(t)}</strong> Mal Zuspruch</span>
     <span class="support-bar-parts">
@@ -117,7 +137,7 @@ export function mountSupport({ phase, bannerEl = null, barEl = null, galleryLink
 
   return {
     bump(kind) {
-      if (!(kind in state.totals)) return;
+      if (!state.totals || !(kind in state.totals)) return;
       state.totals[kind] += 1;
       renderAll();
       document.querySelectorAll(`.support-count[data-kind="${kind}"], .support-total`).forEach((el) => {
