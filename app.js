@@ -1,5 +1,7 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { compressImage } from './image-utils.js';
+
+const WEB_MAX_DIMENSION = 1000; // schlanke Galerie-Version (px, längere Seite)
 import { loadSettings, submissionsPhase, lastSubmissionDay } from './contest.js';
 
 const MAX_RAW_PHOTO_BYTES = 25 * 1024 * 1024; // Sanity-Limit fürs Original vor der Komprimierung
@@ -260,6 +262,15 @@ form.addEventListener('submit', async (e) => {
     });
 
     if (insertError) throw insertError;
+
+    // Schlanke Version für die Galerie (spart Datenvolumen). Ein Fehler hier ist harmlos:
+    // die Galerie nimmt dann einfach das große Foto.
+    try {
+      const web = await compressImage(file, { maxDimension: WEB_MAX_DIMENSION, targetBytes: 250 * 1024 });
+      await supabase.storage.from('photos').upload(`web-${fileName}`, web, { cacheControl: '31536000', upsert: false, contentType: 'image/jpeg' });
+    } catch (webErr) {
+      console.warn('Schlanke Galerie-Version nicht erzeugt:', webErr);
+    }
 
     // Einreichung steht sicher in der DB. Jetzt noch das Original in Druckqualität sichern
     // und darauf WARTEN (höchstens ARCHIVE_WAIT_MS): Wer die Seite direkt nach der

@@ -5,6 +5,21 @@ import { playEffect } from './effects.js';
 
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+// Die Galerie lädt die schlanke Version "web-<Dateiname>" (spart Datenvolumen bei Supabase).
+// Gibt es sie nicht (z.B. bei einem ganz neuen Beitrag), springt der Browser auf das große Foto zurück.
+function webSrc(url) {
+  return url.replace(/\/([^/]+)$/, '/web-$1');
+}
+function photoAttrs(url) {
+  return `src="${escapeHtml(webSrc(url))}" data-full="${escapeHtml(url)}"`;
+}
+document.addEventListener('error', (e) => {
+  const img = e.target;
+  if (img && img.tagName === 'IMG' && img.dataset.full && img.getAttribute('src') !== img.dataset.full) {
+    img.src = img.dataset.full;
+  }
+}, true);
+
 const grid = document.getElementById('gallery-grid');
 const intro = document.getElementById('gallery-intro');
 const emptyState = document.getElementById('empty-state');
@@ -111,7 +126,7 @@ function renderCard(entry) {
   const needsToggle = entry.story.length > 180;
 
   card.innerHTML = `
-    <img src="${escapeHtml(entry.image_path)}" alt="${escapeHtml(entry.child_name)}" class="gallery-photo" loading="lazy">
+    <img ${photoAttrs(entry.image_path)} alt="${escapeHtml(entry.child_name)}" class="gallery-photo" loading="lazy">
     <div class="gallery-body">
       ${nameLine(entry)}
       <p class="gallery-story">${escapeHtml(storyShort)}</p>
@@ -156,12 +171,12 @@ function setupSpotlight(entries) {
 
     wrap.innerHTML = `
       ${!single ? `<button type="button" class="spot-peek spot-peek-left" aria-label="Vorherige Geschichte">
-        <img src="${escapeHtml(prevEntry.image_path)}" alt="">
+        <img ${photoAttrs(prevEntry.image_path)} alt="">
       </button>` : ''}
 
       <div class="spot-main">
         <div class="spot-photo-wrap">
-          <img src="${escapeHtml(entry.image_path)}" alt="${escapeHtml(entry.child_name)}" class="spot-photo">
+          <img ${photoAttrs(entry.image_path)} alt="${escapeHtml(entry.child_name)}" class="spot-photo">
         </div>
         <div class="spot-text">
           ${nameLine(entry)}
@@ -171,7 +186,7 @@ function setupSpotlight(entries) {
       </div>
 
       ${!single ? `<button type="button" class="spot-peek spot-peek-right" aria-label="Nächste Geschichte">
-        <img src="${escapeHtml(nextEntry.image_path)}" alt="">
+        <img ${photoAttrs(nextEntry.image_path)} alt="">
       </button>` : ''}
     `;
 

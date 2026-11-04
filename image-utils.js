@@ -64,13 +64,13 @@ function canvasToJpeg(canvas, quality) {
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
 }
 
-export async function compressImage(file) {
+export async function compressImage(file, { maxDimension = COMPRESS_MAX_DIMENSION, targetBytes = COMPRESS_TARGET_BYTES } = {}) {
   const drawable = await decodeImage(file);
   let { width, height } = sizeOf(drawable);
   if (!width || !height) throw fail('decode');
 
-  if (width > COMPRESS_MAX_DIMENSION || height > COMPRESS_MAX_DIMENSION) {
-    const scale = COMPRESS_MAX_DIMENSION / Math.max(width, height);
+  if (width > maxDimension || height > maxDimension) {
+    const scale = maxDimension / Math.max(width, height);
     width = Math.max(1, Math.round(width * scale));
     height = Math.max(1, Math.round(height * scale));
   }
@@ -93,7 +93,7 @@ export async function compressImage(file) {
 
   let quality = 0.85;
   let blob = await canvasToJpeg(canvas, quality);
-  while (blob && blob.size > COMPRESS_TARGET_BYTES && quality > 0.65) {
+  while (blob && blob.size > targetBytes && quality > 0.65) {
     quality -= 0.08;
     blob = await canvasToJpeg(canvas, quality);
   }
