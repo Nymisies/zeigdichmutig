@@ -4,25 +4,72 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Zeig dich Mutig – Stark in Action</title>
+<meta name="description" content="Zeig dich Mutig: Mutmomente von Kindern als Buch. Jetzt bei Amazon – und nächstes Jahr geht es wieder los.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Zeig dich Mutig – das Buch ist da!">
+<meta property="og:description" content="Mutmomente von Kindern – und Ideen, wie wir sie sehen und stärken.">
+<meta property="og:url" content="https://zeigdichmutig.stark-in-action.de/">
+<meta property="og:image" content="https://zeigdichmutig.stark-in-action.de/buch-cover.jpg">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
 <link rel="apple-touch-icon" href="favicon-180.png">
 <link rel="stylesheet" href="style.css">
-<!-- Phasenabhängige Teile (data-phase="submit" | "support") bleiben ausgeblendet, bis index-support.js die Phase kennt; fällt das aus, gilt nach 6 s die Zuspruch-Ansicht. -->
-<script>setTimeout(function () { var d = document.documentElement; if (!d.dataset.phase) d.dataset.phase = 'support'; }, 6000);</script>
+<!-- Phasenabhängige Teile (data-phase="submit" | "support") bleiben ausgeblendet, bis index-support.js die Phase kennt; fällt das aus, gilt nach 6 s die Buch-Ansicht. -->
+<script>setTimeout(function () { var d = document.documentElement; if (!d.dataset.phase) d.dataset.phase = 'after'; }, 6000);</script>
 </head>
 <body>
 
 <header class="hero">
   <img src="logo.png" alt="Stark in Action Logo" class="hero-logo">
   <h1 class="hero-title"><span class="ink">Zeig dich</span> <span class="accent">Mutig</span></h1>
-  <p class="hero-banner"><span data-phase="submit">Mitmach-Aktion für Kinder und Jugendliche</span><span data-phase="support">Schenk den mutigen Kindern Zuspruch</span></p>
+  <p class="hero-banner"><span data-phase="submit">Mitmach-Aktion für Kinder und Jugendliche</span><span data-phase="support">Schenk den mutigen Kindern Zuspruch</span><span data-phase="after">Das Buch ist da!</span></p>
 </header>
 
 <main>
 
   <section id="support-banner" class="support-banner hidden" aria-live="polite"></section>
+
+  <!-- ============ NACH DEM BUCHSTART ============ -->
+  <section class="book-hero" data-phase="after">
+    <a class="book-3d" href="https://www.amazon.de/dp/B0HTLWVGK9" target="_blank" rel="noopener" aria-label="Das Buch Zeig dich Mutig bei Amazon ansehen">
+      <img src="buch-cover.jpg" width="900" height="900" alt="Buchcover 'Zeig dich Mutig': ein Kind schwingt an einem Seil durch den Wald">
+    </a>
+    <div class="book-hero-text">
+      <p class="book-kicker">Jetzt als Buch</p>
+      <h2>Aus euren Mutmomenten ist ein Buch geworden</h2>
+      <p class="book-lead">Kinder von 5 bis 16 Jahren zeigen, was Mut für sie ist: vom ersten Sprung ins tiefe Wasser bis zum Schritt, sich selbst treu zu bleiben.</p>
+      <ul class="book-points">
+        <li>Echte Geschichten mit Fotos, jede auf einer eigenen Doppelseite</li>
+        <li>Ideen aus der Praxis, wie wir Mut sehen und stärken</li>
+        <li>110 Seiten, durchgehend farbig – zum Vorlesen, Verschenken und Selbermutigwerden</li>
+      </ul>
+      <p class="book-xmas" data-until="2027-01-01T00:00:00+01:00">🎄 Zum Start vor Weihnachten besonders günstig.</p>
+      <a class="book-btn" href="https://www.amazon.de/dp/B0HTLWVGK9" target="_blank" rel="noopener">Das Buch bei Amazon ansehen</a>
+      <p class="book-share-line"><button type="button" id="book-share-btn" class="book-share-btn">Weitersagen</button> <span id="book-share-feedback" class="muted" role="status"></span></p>
+    </div>
+  </section>
+
+  <section class="card thanks-card" data-phase="after">
+    <h2>Danke!</h2>
+    <p class="lead">Ihr wart großartig.</p>
+    <p>Danke an alle Kinder und Jugendlichen, die ihren Mutmoment gezeigt und erzählt haben. Danke an die Eltern, die sie dabei unterstützt haben. Und danke an alle, die in der Galerie Zuspruch geschenkt haben.</p>
+    <p>Unter allen Einsendungen verlosen wir drei Buchexemplare. Wer gewonnen hat, erfährt es per E-Mail.</p>
+  </section>
+
+  <div id="support-slot" data-phase="after"></div>
+
+  <section class="next-round" data-phase="after">
+    <p class="next-round-kicker">Fortsetzung folgt</p>
+    <h2>Nächstes Jahr geht es wieder los!</h2>
+    <p class="next-round-lead">"Zeig dich Mutig" kommt wieder – und auf vielfachen Wunsch dürfen dann <strong>auch Erwachsene</strong> mitmachen.</p>
+    <div class="next-round-grid">
+      <div><h3>Mut sammeln</h3><p>Ihr müsst nicht warten: Haltet eure Mutmomente jetzt schon mit einem Foto fest.</p></div>
+      <div><h3>Kurz aufschreiben</h3><p>Zwei, drei Sätze reichen: Was war los? Was hat Überwindung gekostet?</p></div>
+      <div><h3>Dabei sein</h3><p>Die Termine verraten wir rechtzeitig hier auf dieser Seite.</p></div>
+    </div>
+    <a class="next-round-btn" href="impressum.html">Fragen? So erreicht ihr uns</a>
+  </section>
 
   <section class="feature-strip" data-phase="submit">
     <div class="feature">
@@ -45,7 +92,7 @@
     </div>
   </section>
 
-  <section class="card why">
+  <section class="card why" data-phase="submit support">
     <h2>Warum "Zeig dich Mutig"?</h2>
     <p class="lead">Kinder dürfen mutig sein. Sie müssen es sogar – denn nur wer sich traut, wächst daran.</p>
     <p data-phase="support">Oft übersehen wir, wie mutig Kinder jeden Tag sind. Wenn wir hinschauen und feiern, was sie sich getraut haben, spüren sie: Mein Mut wird gesehen. Genau das tun wir mit dieser Aktion.</p>
@@ -81,7 +128,7 @@
     </div>
   </section>
 
-  <section class="card intro">
+  <section class="card intro" data-phase="submit support">
     <h2 data-phase="submit">Wie es funktioniert</h2>
     <h2 data-phase="support">Wie es weitergeht</h2>
 
@@ -155,7 +202,7 @@
     </div>
   </section>
 
-  <section class="card featured" style="text-align:center;">
+  <section class="card featured" style="text-align:center;" data-phase="submit support">
     <h2 data-phase="submit">Schon eingereichte Geschichten</h2>
     <h2 data-phase="support">Die Geschichten der Kinder</h2>
     <p data-phase="submit">Schau dir an, wer schon mitgemacht hat – und lass dich inspirieren, was für eine mutige Geschichte du einreichen könntest.</p>
@@ -168,6 +215,8 @@
     <p class="cta-script" data-phase="submit">Wir freuen uns auf dich! ♡</p>
     <p class="cta-line" data-phase="support"><span class="ink">Mut sehen.</span> <span class="accent">Mut feiern!</span></p>
     <p class="cta-script" data-phase="support">Danke fürs Mitmachen! ♡</p>
+    <p class="cta-line" data-phase="after"><span class="ink">Bleibt mutig.</span> <span class="accent">Bis nächstes Jahr!</span></p>
+    <p class="cta-script" data-phase="after">Wir freuen uns auf euch! ♡</p>
   </section>
 
   <section class="card" id="form-section" data-phase="submit">
@@ -248,7 +297,7 @@
     </form>
   </section>
 
-  <section class="card" id="rules-section">
+  <section class="card" id="rules-section" data-phase="submit support">
     <h2>Teilnahmebedingungen</h2>
     <ol>
       <li data-phase="submit"><strong>Bild hochladen:</strong> Ein Foto, das dein Kind (5–16 Jahre) in einem mutigen Moment zeigt.</li>

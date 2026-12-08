@@ -236,7 +236,13 @@ select
     case when stars  = greatest(hearts, sparks, stars) then 'stern' end
   ) as top_reactions
 from submissions
-where status = 'approved';
+where status = 'approved'
+  -- nur solange die Runde läuft: nach support_end sind die Beiträge nicht mehr öffentlich abrufbar
+  and exists (
+    select 1 from contest_settings c
+    where c.id = 1 and c.edition = submissions.edition
+      and (c.support_end is null or now() < c.support_end)
+  );
 
 grant select on public_submissions to anon;
 

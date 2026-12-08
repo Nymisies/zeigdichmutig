@@ -107,8 +107,10 @@ function getSupabase() {
 // wird das Formular durch einen freundlichen Hinweis ersetzt.
 let formClosed = false;
 loadSettings().then((s) => {
-  if (submissionsPhase(s) !== 'closed') return;
+  const phase = submissionsPhase(s);
+  if (phase === 'open') return;
   formClosed = true;
+  if (phase !== 'closed') return;
   const section = document.getElementById('form-section');
   if (!section) return;
   section.innerHTML = `
@@ -223,7 +225,7 @@ form.addEventListener('submit', async (e) => {
     return;
   }
   if (formClosed) {
-    setStatus('Der Einsendeschluss ist leider vorbei.', 'error');
+    setStatus('Die Einsendephase ist gerade nicht geöffnet.', 'error');
     return;
   }
 

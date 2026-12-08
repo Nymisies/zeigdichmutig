@@ -69,8 +69,8 @@ function renderBanner() {
       <p class="support-banner-note">Keine Punkte, keine Rangliste – jeder Beitrag zeigt nur das Symbol, das ihm am häufigsten geschenkt wurde.</p>`;
   } else {
     const ended = state.phase === 'ended';
-    const cta = state.galleryLink
-      ? `<div class="support-cta-wrap"><a href="galerie.html" class="support-cta">${ended ? 'Zur Galerie' : 'Zur Galerie – und Zuspruch schenken'}</a></div>`
+    const cta = state.galleryLink && !ended
+      ? '<div class="support-cta-wrap"><a href="galerie.html" class="support-cta">Zur Galerie – und Zuspruch schenken</a></div>'
       : '';
     // Echte Zahlen, nur insgesamt. Noch nichts geschenkt -> Bedeutung der Symbole statt Nullen.
     let stats = '';
@@ -92,7 +92,7 @@ function renderBanner() {
     el.innerHTML = `
       <h2 class="support-banner-title">${ended ? 'Danke für allen Zuspruch' : 'Schenk den Kindern Zuspruch'}</h2>
       <p class="support-banner-lead">${ended
-        ? 'Der Zeitraum für Zuspruch ist vorbei. Die Geschichten der Kinder findest du weiter in der Galerie.'
+        ? 'Der Zeitraum für Zuspruch ist vorbei. Die Geschichten der Kinder findest du jetzt im Buch.'
         : 'Jede Geschichte in der Galerie zeigt einen Moment, in dem ein Kind mutig war. Zeig ihm: Ich sehe deinen Mut.'}</p>
       ${cta}
       ${stats}`;

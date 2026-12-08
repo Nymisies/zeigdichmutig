@@ -1,5 +1,5 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
-import { loadSettings, supportPhase, submissionsPhase, formatDay } from './contest.js';
+import { loadSettings, supportPhase, submissionsPhase, pagePhase, formatDay } from './contest.js';
 import { KINDS, kindInfo, icon, topChips, mountSupport } from './support-ui.js';
 import { playEffect } from './effects.js';
 
@@ -234,7 +234,16 @@ async function loadGallery() {
   }
   // "ab dem 1. November" nur vor dem Start; "Jetzt mitmachen" nur, solange noch eingereicht werden kann
   if (phase !== 'soon') document.getElementById('support-start-wrap')?.classList.add('hidden');
-  if (submissionsPhase(settings) !== 'closed') document.getElementById('join-card')?.classList.remove('hidden');
+  if (submissionsPhase(settings) === 'open') document.getElementById('join-card')?.classList.remove('hidden');
+  // Nach dem Ende der Runde zeigt die Galerie keine Beiträge mehr: Anleitung ausblenden, aufs Buch hinweisen.
+  // (Die Datenbank-Sicht public_submissions liefert dann auch nichts mehr, siehe schema.sql.)
+  if (pagePhase(settings) === 'after') {
+    document.querySelector('.hero-banner').textContent = 'Danke für eure Mut-Geschichten!';
+    intro.textContent = 'Diese Runde ist abgeschlossen. Die Geschichten der Kinder findest du jetzt im Buch. Danke an alle, die mitgemacht und Zuspruch geschenkt haben!';
+    document.getElementById('support-explainer')?.classList.add('hidden');
+    document.getElementById('book-card')?.classList.remove('hidden');
+    return;
+  }
   totalsCtl = mountSupport({
     phase,
     barEl: document.getElementById('support-bar'),

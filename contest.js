@@ -60,6 +60,19 @@ export function supportPhase(s, now = new Date()) {
   return 'open';
 }
 
+// Welche Ansicht zeigt die Seite?
+//   'submit'  = Mitmachen (Einsendephase läuft)
+//   'support' = Zuspruch schenken (Einsendeschluss vorbei, Zuspruch noch nicht beendet)
+//   'after'   = Buch ist da / nächste Runde kommt (Zuspruch beendet ODER neue Runde noch nicht gestartet)
+// Für die nächste Runde genügt es, in der Tabelle contest_settings die neuen Termine einzutragen:
+// Ab submissions_open schaltet die Seite von selbst wieder auf 'submit'.
+export function pagePhase(s, now = new Date()) {
+  const sub = submissionsPhase(s, now);
+  if (sub === 'open') return 'submit';
+  if (sub === 'closed' && supportPhase(s, now) !== 'ended') return 'support';
+  return 'after';
+}
+
 // Letzter Tag der Einsendephase für Texte ("31. Oktober 2026"): submissions_close ist
 // der Beginn des Folgetags, also einen Tag zurück.
 export function lastSubmissionDay(s) {

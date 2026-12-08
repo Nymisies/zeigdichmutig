@@ -9,3 +9,6 @@ https://zeigdichmutig.netlify.app/*  https://zeigdichmutig.stark-in-action.de/:s
 # Das Ziel (rechts) kann jederzeit geaendert werden, z.B. von der Zoom-Anmeldung spaeter auf eine eigene Landingpage.
 # Aktuelles Ziel: Anmeldeseite des Online-Trainings (vorher direkt die Zoom-Anmeldung).
 /mutkurs  https://fortlaufend-online.netlify.app/  302
+
+# Kurzlink zum Buch "Zeig dich Mutig" bei Amazon (zum Weitergeben, z.B. auf Flyern)
+/buch  https://www.amazon.de/dp/B0HTLWVGK9  302
